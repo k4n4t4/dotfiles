@@ -6,9 +6,31 @@ local function path_to_percent(path)
     return (path:gsub("[/\\:]", "%%"))
 end
 
+local function path_to_slug(path)
+    if vim.fs.slug then
+        return vim.fs.slug(path)
+    end
+    return path_to_percent(path)
+end
+
 function M.get_path(cwd)
-    local cwd_str = path_to_percent(cwd)
-    return M.project_cache_dir .. "/" .. cwd_str .. ".lua"
+    return M.project_cache_dir .. "/" .. path_to_slug(cwd) .. ".lua"
+end
+
+local function legacy_path(cwd)
+    return M.project_cache_dir .. "/" .. path_to_percent(cwd) .. ".lua"
+end
+
+function M.resolve_path(cwd)
+    local new_path = M.get_path(cwd)
+    if vim.fn.filereadable(new_path) == 1 then
+        return new_path
+    end
+    local old_path = legacy_path(cwd)
+    if vim.fn.filereadable(old_path) == 1 then
+        return old_path
+    end
+    return new_path
 end
 
 function M.load(path)
@@ -32,8 +54,8 @@ function M.setup()
         vim.fn.mkdir(M.project_cache_dir, "p")
     end
 
-    local global_config_path = M.get_path "global"
-    local config_path = M.get_path(vim.fn.getcwd())
+    local global_config_path = M.resolve_path "global"
+    local config_path = M.resolve_path(vim.fn.getcwd())
 
     M.load(global_config_path)
     M.load(config_path)
