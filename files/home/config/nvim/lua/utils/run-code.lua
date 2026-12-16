@@ -172,6 +172,7 @@ function M.detect_project()
 
     for _, entry in ipairs(M.project_markers) do
         local found = vim.fs.find(entry.files, {
+            follow = true,
             upward = true,
             path = start,
         })

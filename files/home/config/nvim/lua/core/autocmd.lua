@@ -2,14 +2,15 @@ local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
 -- highlight on yank
-autocmd("TextYankPost", {
-    group = augroup("TextYankPost", { clear = true }),
+autocmd({ "TextYankPost", "TextPutPost" }, {
+    group = augroup("TextYank", { clear = true }),
     callback = function()
         vim.hl.hl_op { higroup = "Visual", timeout = 150 }
     end,
 })
 
 -- disable fcitx5 when leaving insert mode
+local fcitx_busy = false
 autocmd("SafeState", {
     once = true,
     callback = vim.schedule_wrap(function()
@@ -17,9 +18,18 @@ autocmd("SafeState", {
             autocmd({ "InsertLeave", "CmdlineLeave" }, {
                 group = augroup("fcitx5", { clear = true }),
                 callback = function()
-                    local out = vim.fn.system { "fcitx5-remote" }
-                    if out == "2\n" then
-                        vim.fn.system { "fcitx5-remote", "-c" }
+                    if fcitx_busy then
+                        return
+                    end
+                    fcitx_busy = true
+                    local ok = pcall(vim.system, { "fcitx5-remote" }, { text = true }, function(out)
+                        fcitx_busy = false
+                        if out.stdout == "2\n" then
+                            pcall(vim.system, { "fcitx5-remote", "-c" })
+                        end
+                    end)
+                    if not ok then
+                        fcitx_busy = false
                     end
                 end,
             })
@@ -75,14 +85,16 @@ autocmd("FileType", {
 -- treesitter
 vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
-    callback = function(_)
-        local ok, _ = pcall(vim.treesitter.start)
-        if ok then
-            vim.opt.foldmethod = "expr"
-            vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-            vim.opt.foldtext = ""
-            vim.opt.foldlevel = 99
-            vim.opt.foldlevelstart = 99
+    callback = function(args)
+        local ok = pcall(vim.treesitter.start, args.buf)
+        if not ok then
+            return
+        end
+        for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+            vim.wo[win].foldmethod = "expr"
+            vim.wo[win].foldexpr = vim.treesitter.foldexpr
+            vim.wo[win].foldtext = ""
+            vim.wo[win].foldlevel = 99
         end
     end,
 })
@@ -92,7 +104,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("LspAttachNotify", { clear = true }),
     callback = function(event)
         local client = vim.lsp.get_client_by_id(event.data.client_id)
-        if client then
+        if client and _G.Snacks and Snacks.notify then
             Snacks.notify.info("LSP Attached: " .. client.name, {
                 once = true,
                 level = "info",
