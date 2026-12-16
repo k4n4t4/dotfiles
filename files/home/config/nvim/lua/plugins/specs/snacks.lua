@@ -188,13 +188,6 @@ return {
                 desc = "Quickfix List",
             },
             {
-                "<leader>?",
-                function()
-                    Snacks.picker.help()
-                end,
-                desc = "Help Tags",
-            },
-            {
                 "<leader>dd",
                 function()
                     Snacks.picker.diagnostics()
@@ -226,12 +219,19 @@ return {
                 desc = "LSP Workspace Symbols",
             },
             {
-                "<leader>h",
+                "<leader>hn",
                 function()
                     ---@diagnostic disable-next-line: undefined-field
                     Snacks.picker.noice()
                 end,
                 desc = "Noice",
+            },
+            {
+                "<leader>ht",
+                function()
+                    Snacks.picker.help()
+                end,
+                desc = "Help Tags",
             },
             {
                 "gd",
