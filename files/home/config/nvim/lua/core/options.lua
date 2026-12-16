@@ -74,6 +74,7 @@ vim.opt.pumborder = "none"
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.foldcolumn = "auto"
+vim.opt.foldlevelstart = 99
 vim.opt.cursorline = true
 vim.opt.cursorlineopt = "number"
 
