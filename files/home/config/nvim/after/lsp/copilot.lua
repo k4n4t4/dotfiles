@@ -40,7 +40,7 @@ local function setup_completion(client)
             return orig_request(self, method, params, handler, bufnr)
         end
 
-        local target_bufnr = bufnr or vim.uri_to_bufnr(params.textDocument.uri)
+        local target_bufnr = bufnr or vim.uri.to_buf(params.textDocument.uri)
 
         local inline_params = {
             textDocument = params.textDocument,
@@ -252,7 +252,7 @@ do
         end, { desc = "Clear the pending Copilot next edit" })
 
         if vim.bo[bufnr].buftype == "" then
-            M.client:notify("textDocument/didFocus", { textDocument = { uri = vim.uri_from_bufnr(bufnr) } })
+            M.client:notify("textDocument/didFocus", { textDocument = { uri = vim.uri.from_buf(bufnr) } })
         end
     end
 
