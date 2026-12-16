@@ -120,8 +120,7 @@ do
         pending = nil
     end
 
-    ---@diagnostic disable-next-line: duplicate-set-field
-    _G.visual_swap_opfunc = function(motion_type)
+    local visual_swap_opfunc = function(motion_type)
         local s = vim.api.nvim_buf_get_mark(0, "[")
         local e = vim.api.nvim_buf_get_mark(0, "]")
         local s_row, s_col = s[1] - 1, s[2]
@@ -150,12 +149,12 @@ do
     end
 
     set("n", "<leader>s", function()
-        vim.go.operatorfunc = "v:lua.visual_swap_opfunc"
+        vim.o.operatorfunc = visual_swap_opfunc
         return "g@"
     end, { expr = true, desc = "Swap text object" })
 
     set("n", "<leader>ss", function()
-        vim.go.operatorfunc = "v:lua.visual_swap_opfunc"
+        vim.o.operatorfunc = visual_swap_opfunc
         return "g@_"
     end, { expr = true, desc = "Swap line" })
 
