@@ -70,6 +70,7 @@ return {
 
             local manual_enable = {
                 "julials",
+                "gdscript",
             }
 
             for _, server in ipairs(manual_enable) do
